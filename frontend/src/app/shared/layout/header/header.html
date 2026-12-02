@@ -1,16 +1,13 @@
-
 <header class="site-header">
   <nav class="navbar navbar-expand-lg">
     <div class="container">
-
-      <!-- Brand -->
+      <!-- Brand Logo -->
       <a class="navbar-brand brand" routerLink="/" (click)="closeMenu()">
-        <span class="brand-icon">P</span>
-
-        <span class="brand-text">
-          <span class="brand-name">Prarthana</span>
-          <span class="brand-subtitle">DIGITAL MARKETING</span>
-        </span>
+        <img
+          class="brand-logo"
+          src="/prarthana-logo.png"
+          alt="Prarthana Digital Marketing - Grow Online, Grow Faster"
+        />
       </a>
 
       <!-- Mobile Menu Button -->
@@ -26,13 +23,8 @@
       </button>
 
       <!-- Navigation -->
-      <div
-        class="navbar-collapse"
-        id="mainNavigation"
-        [class.show]="isMenuOpen()"
-      >
+      <div class="navbar-collapse" id="mainNavigation" [class.show]="isMenuOpen()">
         <ul class="navbar-nav ms-auto align-items-lg-center">
-
           <li class="nav-item">
             <a
               class="nav-link"
@@ -46,12 +38,7 @@
           </li>
 
           <li class="nav-item">
-            <a
-              class="nav-link"
-              routerLink="/about"
-              routerLinkActive="active"
-              (click)="closeMenu()"
-            >
+            <a class="nav-link" routerLink="/about" routerLinkActive="active" (click)="closeMenu()">
               About
             </a>
           </li>
@@ -90,19 +77,13 @@
           </li>
 
           <li class="nav-item nav-cta">
-            <a
-              class="btn btn-primary-custom"
-              routerLink="/contact"
-              (click)="closeMenu()"
-            >
+            <a class="btn btn-primary-custom" routerLink="/contact" (click)="closeMenu()">
               Get In Touch
               <i class="bi bi-arrow-up-right"></i>
             </a>
           </li>
-
         </ul>
       </div>
-
     </div>
   </nav>
 </header>

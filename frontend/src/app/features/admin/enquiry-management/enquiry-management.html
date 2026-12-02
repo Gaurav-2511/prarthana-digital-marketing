@@ -6,10 +6,17 @@
       <p>View and manage all customer enquiries received from your website.</p>
     </div>
 
-    <button type="button" class="btn-refresh" (click)="loadEnquiries()" [disabled]="isLoading()">
-      <i class="bi bi-arrow-clockwise"></i>
-      Refresh
-    </button>
+    <div class="header-actions">
+      <button type="button" class="btn-back" routerLink="/admin/dashboard">
+        <i class="bi bi-arrow-left"></i>
+        Back to Dashboard
+      </button>
+
+      <button type="button" class="btn-refresh" (click)="loadEnquiries()" [disabled]="isLoading()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Refresh
+      </button>
+    </div>
   </div>
 
   @if (successMessage()) {
@@ -42,6 +49,17 @@
         <span class="visually-hidden">Loading...</span>
       </div>
       <p>Loading enquiries...</p>
+    </div>
+  } @else if (hasLoadError()) {
+    <div class="empty-state error-state">
+      <i class="bi bi-exclamation-circle"></i>
+      <h3>Unable to Load Enquiries</h3>
+      <p>{{ errorMessage() }}</p>
+
+      <button type="button" class="btn-refresh" (click)="loadEnquiries()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Try Again
+      </button>
     </div>
   } @else if (enquiries().length === 0) {
     <div class="empty-state">
@@ -97,9 +115,9 @@
             <p>{{ enquiry.message }}</p>
           </div>
 
-          <div class="card-actions">
+          <div class="card-actions btn-group">
             <div class="status-control">
-              <label [for]="'status-' + enquiry.id">Update Status</label>
+              <label [for]="'status-' + enquiry.id" class="btn">Update Status</label>
 
               <select
                 [id]="'status-' + enquiry.id"
@@ -108,9 +126,9 @@
                 (change)="updateStatus(enquiry, $any($event.target).value)"
                 [disabled]="updatingId() === enquiry.id"
               >
-                <option value="NEW">New</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="RESOLVED">Resolved</option>
+                <option value="NEW" class="dropdown-item">New</option>
+                <option value="IN_PROGRESS" class="dropdown-item">In Progress</option>
+                <option value="RESOLVED" class="dropdown-item">Resolved</option>
               </select>
             </div>
 

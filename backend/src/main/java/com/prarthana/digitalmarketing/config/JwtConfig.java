@@ -1,3 +1,4 @@
+
 package com.prarthana.digitalmarketing.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
@@ -7,6 +8,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
@@ -34,6 +36,7 @@ public class JwtConfig {
 
     @Bean
     public JwtEncoder jwtEncoder(SecretKey jwtSecretKey) {
+
         return new NimbusJwtEncoder(
                 new ImmutableSecret<>(jwtSecretKey)
         );
@@ -41,9 +44,18 @@ public class JwtConfig {
 
     @Bean
     public JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
-        return NimbusJwtDecoder
+
+        NimbusJwtDecoder decoder = NimbusJwtDecoder
                 .withSecretKey(jwtSecretKey)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
+
+        decoder.setJwtValidator(
+                JwtValidators.createDefaultWithIssuer(
+                        "prarthana-digital-marketing"
+                )
+        );
+
+        return decoder;
     }
 }

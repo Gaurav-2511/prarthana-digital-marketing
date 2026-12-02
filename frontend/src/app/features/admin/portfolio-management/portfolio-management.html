@@ -6,15 +6,27 @@
       <p>Manage your portfolio projects and showcase your work.</p>
     </div>
 
-    <button
-      type="button"
-      class="btn-primary-custom"
-      (click)="openAddForm()"
-      [disabled]="showForm()"
-    >
-      <i class="bi bi-plus-lg"></i>
-      Add Portfolio
-    </button>
+    <div class="header-actions">
+      <button type="button" class="btn-back" routerLink="/admin/dashboard">
+        <i class="bi bi-arrow-left"></i>
+        Back to Dashboard
+      </button>
+
+      <!-- <button type="button" class="btn-back" (click)="loadPortfolios()" [disabled]="isLoading()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Refresh
+      </button> -->
+
+      <button
+        type="button"
+        class="btn-primary-custom"
+        (click)="openAddForm()"
+        [disabled]="showForm()"
+      >
+        <i class="bi bi-plus-lg"></i>
+        Add Portfolio
+      </button>
+    </div>
   </div>
 
   @if (successMessage()) {
@@ -190,13 +202,31 @@
         <p>View and manage your portfolio entries.</p>
       </div>
 
-      <span class="count-badge"> {{ portfolios().length }} Projects </span>
+      <div class="list-header-actions">
+        <button type="button" class="btn-back" (click)="loadPortfolios()" [disabled]="isLoading()">
+          <i class="bi bi-arrow-clockwise"></i>
+          Refresh
+        </button>
+
+        <span class="count-badge"> {{ portfolios().length }} Projects </span>
+      </div>
     </div>
 
     @if (isLoading()) {
       <div class="loading-state">
         <div class="spinner"></div>
         <p>Loading portfolio projects...</p>
+      </div>
+    } @else if (hasLoadError()) {
+      <div class="empty-state error-state">
+        <i class="bi bi-exclamation-circle"></i>
+        <h3>Unable to Load Portfolio</h3>
+        <p>{{ errorMessage() }}</p>
+
+        <button type="button" class="btn-primary-custom" (click)="loadPortfolios()">
+          <i class="bi bi-arrow-clockwise"></i>
+          Try Again
+        </button>
       </div>
     } @else if (portfolios().length === 0) {
       <div class="empty-state">

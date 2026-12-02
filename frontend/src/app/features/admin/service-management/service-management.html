@@ -6,10 +6,17 @@
       <p>Add, update and manage your website services.</p>
     </div>
 
-    <button type="button" class="btn-primary" (click)="openAddForm()" [disabled]="showForm()">
-      <i class="bi bi-plus-lg"></i>
-      Add New Service
-    </button>
+    <div class="header-actions">
+      <button type="button" class="btn-back" routerLink="/admin/dashboard">
+        <i class="bi bi-arrow-left"></i>
+        Back to Dashboard
+      </button>
+
+      <button type="button" class="btn-primary" (click)="openAddForm()" [disabled]="showForm()">
+        <i class="bi bi-plus-lg"></i>
+        Add New Service
+      </button>
+    </div>
   </header>
 
   <div class="alert alert-success" *ngIf="successMessage()">
@@ -133,32 +140,54 @@
 
   <section class="services-card">
     <div class="list-heading">
-      <div>
-        <h2>All Services</h2>
-        <p>{{ services().length }} service(s) found</p>
-      </div>
+  <div>
+    <h2>All Services</h2>
+    <p>View and manage your website services.</p>
+  </div>
 
-      <button
-        type="button"
-        class="refresh-btn"
-        (click)="loadServices()"
-        [disabled]="isLoading()"
-        aria-label="Refresh services"
-      >
-        <i class="bi bi-arrow-clockwise"></i>
-        Refresh
-      </button>
-    </div>
+  <div class="list-heading-actions">
+    <button
+      type="button"
+      class="refresh-btn"
+      (click)="loadServices()"
+      [disabled]="isLoading()"
+      aria-label="Refresh services"
+    >
+      <i class="bi bi-arrow-clockwise"></i>
+      Refresh
+    </button>
+
+    <span class="count-badge">
+      {{ services().length }} Services
+    </span>
+  </div>
+</div>
 
     <div class="loading-state" *ngIf="isLoading()">
       <span class="spinner-border text-primary"></span>
       <p>Loading services...</p>
     </div>
 
-    <div class="empty-state" *ngIf="!isLoading() && services().length === 0">
+    <div class="empty-state" *ngIf="!isLoading() && !hasLoadError() && services().length === 0">
       <i class="bi bi-grid"></i>
       <h3>No Services Found</h3>
       <p>Add your first service to get started.</p>
+
+      <button type="button" class="btn-primary" (click)="openAddForm()">
+        <i class="bi bi-plus-lg"></i>
+        Add First Service
+      </button>
+    </div>
+
+    <div class="empty-state error-state" *ngIf="!isLoading() && hasLoadError()">
+      <i class="bi bi-exclamation-circle"></i>
+      <h3>Unable to Load Services</h3>
+      <p>{{ errorMessage() }}</p>
+
+      <button type="button" class="btn-primary" (click)="loadServices()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Try Again
+      </button>
     </div>
 
     <div class="table-responsive" *ngIf="!isLoading() && services().length > 0">

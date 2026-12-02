@@ -6,11 +6,12 @@ import {
   ServiceItem,
   ServiceRequest,
 } from '../../../core/services/service-api';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-service-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './service-management.html',
   styleUrl: './service-management.scss',
 })
@@ -25,6 +26,7 @@ export class ServiceManagement implements OnInit {
   isEditing = signal(false);
   editingId = signal<number | null>(null);
   showForm = signal(false);
+  hasLoadError = signal(false);
 
   form: ServiceRequest = this.emptyForm();
 
@@ -47,6 +49,7 @@ export class ServiceManagement implements OnInit {
   loadServices(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
+    this.hasLoadError.set(false);
 
     this.serviceApi.getAllServices().subscribe({
       next: (response) => {
@@ -58,6 +61,7 @@ export class ServiceManagement implements OnInit {
         this.errorMessage.set(
           error.error?.message || 'Unable to load services. Please try again.'
         );
+        this.hasLoadError.set(true);
         this.isLoading.set(false);
       },
     });

@@ -7,11 +7,12 @@ import {
   PortfolioItem,
   PortfolioRequest,
 } from '../../../core/services/portfolio-api';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-portfolio-management',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './portfolio-management.html',
   styleUrl: './portfolio-management.scss',
 })
@@ -26,6 +27,7 @@ export class PortfolioManagement implements OnInit {
   isEditing = signal(false);
   editingId = signal<number | null>(null);
   showForm = signal(false);
+  hasLoadError = signal(false);
 
   form: PortfolioRequest = this.emptyForm();
 
@@ -50,6 +52,7 @@ export class PortfolioManagement implements OnInit {
   loadPortfolios(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
+    this.hasLoadError.set(false);
 
     this.portfolioApi.getAllPortfolios().subscribe({
       next: (data) => {
@@ -60,6 +63,7 @@ export class PortfolioManagement implements OnInit {
         this.errorMessage.set(
           error.error?.message || 'Unable to load portfolio projects.'
         );
+        this.hasLoadError.set(true);
         this.isLoading.set(false);
       },
     });

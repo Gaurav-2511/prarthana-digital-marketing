@@ -15,43 +15,19 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   margin-bottom: 22px;
+  padding: 0;
 }
 
-.brand-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
+.footer-logo {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
   background: var(--white);
-  color: var(--primary-purple);
-  font-family: var(--heading-font);
-  font-size: 27px;
-  font-weight: 700;
-}
-
-.brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-
-.brand-name {
-  color: var(--white);
-  font-family: var(--heading-font);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.brand-subtitle {
-  margin-top: 4px;
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  border-radius: 8px;
+  padding: 5px 8px;
 }
 
 .brand-description,
@@ -169,9 +145,24 @@
     padding-bottom: 35px;
   }
 
+  .footer-logo {
+    width: 200px;
+  }
+
   .footer-bottom {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-links a,
+  .footer-contact-btn {
+    transition: none;
+  }
+
+  .footer-contact-btn:hover {
+    transform: none;
   }
 }

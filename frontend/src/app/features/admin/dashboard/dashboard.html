@@ -1,16 +1,5 @@
 <div class="admin-dashboard">
   <header class="dashboard-header">
-    <div class="brand">
-      <div class="brand-icon">
-        <i class="bi bi-graph-up-arrow"></i>
-      </div>
-
-      <div>
-        <h2>Prarthana<span> Digital</span></h2>
-        <p>Admin Dashboard</p>
-      </div>
-    </div>
-
     <div class="header-actions">
       <span class="admin-welcome">
         <i class="bi bi-person-circle"></i>
@@ -44,10 +33,33 @@
 
     <div class="dashboard-error" *ngIf="!isLoading() && errorMessage()">
       <i class="bi bi-exclamation-circle"></i>
-      {{ errorMessage() }}
+
+      <p>{{ errorMessage() }}</p>
+
+      <button type="button" (click)="retryDashboard()">
+        <i class="bi bi-arrow-clockwise"></i>
+        Try Again
+      </button>
     </div>
 
     <ng-container *ngIf="!isLoading() && dashboardData()">
+      <div
+        class="dashboard-empty"
+        *ngIf="
+          dashboardData() &&
+          dashboardData()?.totalServices === 0 &&
+          dashboardData()?.totalPortfolios === 0 &&
+          dashboardData()?.totalEnquiries === 0
+        "
+      >
+        <i class="bi bi-inbox"></i>
+        <h3>No Dashboard Data Yet</h3>
+        <p>
+          Your website currently has no services, portfolio projects, or customer enquiries. Add
+          content to get started.
+        </p>
+      </div>
+
       <section class="welcome-card">
         <div>
           <span class="welcome-label">WELCOME BACK</span>

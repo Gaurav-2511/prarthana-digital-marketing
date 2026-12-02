@@ -38,3 +38,13 @@ desktop.ini
 # Temporary files
 *.tmp
 *.temp
+
+
+# Java runtime crash logs
+hs_err_pid*
+replay_pid*
+
+# Local environment files
+.env.local
+.env.development.local
+.env.production.local

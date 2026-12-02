@@ -1,6 +1,6 @@
+
 package com.prarthana.digitalmarketing.config;
 
-import com.prarthana.digitalmarketing.security.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -9,7 +9,6 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
@@ -33,24 +32,71 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/health", "/api/auth/**").permitAll()
+
+                        // Public endpoints
+                        .requestMatchers(
+                                "/api/health",
+                                "/api/auth/login"
+                        ).permitAll()
 
                         // Public: Submit enquiry
                         .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
 
-                        // Public: View active services and portfolios
-                        .requestMatchers(HttpMethod.GET, "/api/services/**", "/api/portfolios/**").permitAll()
+                        // Public: Only active services and portfolios
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/services/active",
+                                "/api/portfolios/active",
+                                "/api/portfolios/featured"
+                        ).permitAll()
 
                         // Admin: Enquiry management
-                        .requestMatchers(HttpMethod.GET, "/api/enquiries", "/api/enquiries/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/enquiries/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/enquiries/**").hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/enquiries",
+                                "/api/enquiries/**"
+                        ).hasRole("ADMIN")
 
-                        // Admin: Services and portfolio management
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/enquiries/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/enquiries/**"
+                        ).hasRole("ADMIN")
+
+                        // Admin: Dashboard
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/services/**", "/api/portfolios/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/services/**", "/api/portfolios/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/services/**", "/api/portfolios/**").hasRole("ADMIN")
+
+                        // Admin: All other service and portfolio GET endpoints
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/services",
+                                "/api/services/**",
+                                "/api/portfolios",
+                                "/api/portfolios/**"
+                        ).hasRole("ADMIN")
+
+                        // Admin: Service and portfolio management
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/services/**",
+                                "/api/portfolios/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/services/**",
+                                "/api/portfolios/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/services/**",
+                                "/api/portfolios/**"
+                        ).hasRole("ADMIN")
 
                         .anyRequest().authenticated()
                 )
@@ -82,6 +128,7 @@ public class SecurityConfig {
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration) throws Exception {
+
         return configuration.getAuthenticationManager();
     }
 

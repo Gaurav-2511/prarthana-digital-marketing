@@ -30,6 +30,10 @@ export class Dashboard implements OnInit {
     this.loadDashboard();
   }
 
+  retryDashboard(): void {
+    this.loadDashboard();
+  }
+
   private loadDashboard(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');

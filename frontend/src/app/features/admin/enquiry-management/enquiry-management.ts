@@ -2,11 +2,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { EnquiryApi, EnquiryItem } from '../../../core/services/enquiry-api';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-enquiry-management',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './enquiry-management.html',
   styleUrl: './enquiry-management.scss',
 })
@@ -14,6 +15,7 @@ export class EnquiryManagement implements OnInit {
   private readonly enquiryApi = inject(EnquiryApi);
 
   enquiries = signal<EnquiryItem[]>([]);
+  hasLoadError = signal(false);
   isLoading = signal(true);
   errorMessage = signal('');
   successMessage = signal('');
@@ -27,6 +29,7 @@ export class EnquiryManagement implements OnInit {
   loadEnquiries(): void {
     this.isLoading.set(true);
     this.errorMessage.set('');
+    this.hasLoadError.set(false);
 
     this.enquiryApi.getAllEnquiries().subscribe({
       next: (data) => {
@@ -37,6 +40,7 @@ export class EnquiryManagement implements OnInit {
         this.errorMessage.set(
           error?.error?.message || 'Unable to load enquiries. Please try again.'
         );
+        this.hasLoadError.set(true);
         this.isLoading.set(false);
       },
     });

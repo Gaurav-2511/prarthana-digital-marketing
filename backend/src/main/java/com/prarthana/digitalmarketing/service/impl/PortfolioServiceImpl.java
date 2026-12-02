@@ -2,13 +2,15 @@
 package com.prarthana.digitalmarketing.service.impl;
 
 import com.prarthana.digitalmarketing.entity.Portfolio;
+import com.prarthana.digitalmarketing.exception.ResourceNotFoundException;
 import com.prarthana.digitalmarketing.repository.PortfolioRepository;
 import com.prarthana.digitalmarketing.service.PortfolioService;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
-@org.springframework.stereotype.Service
+@Service
 public class PortfolioServiceImpl implements PortfolioService {
 
     private final PortfolioRepository portfolioRepository;
@@ -44,9 +46,11 @@ public class PortfolioServiceImpl implements PortfolioService {
 
     @Override
     public Portfolio updatePortfolio(Long id, Portfolio updatedPortfolio) {
+
         Portfolio existingPortfolio = portfolioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
-                        "Portfolio not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Portfolio not found with id: " + id
+                ));
 
         existingPortfolio.setTitle(updatedPortfolio.getTitle());
         existingPortfolio.setSlug(updatedPortfolio.getSlug());
@@ -63,9 +67,11 @@ public class PortfolioServiceImpl implements PortfolioService {
 
     @Override
     public void deletePortfolio(Long id) {
+
         if (!portfolioRepository.existsById(id)) {
-            throw new RuntimeException(
-                    "Portfolio not found with id: " + id);
+            throw new ResourceNotFoundException(
+                    "Portfolio not found with id: " + id
+            );
         }
 
         portfolioRepository.deleteById(id);
