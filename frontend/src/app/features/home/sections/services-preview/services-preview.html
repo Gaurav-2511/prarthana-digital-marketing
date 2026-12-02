@@ -1,6 +1,5 @@
 <section class="services-preview-section">
   <div class="container">
-
     <!-- Section Heading -->
     <div class="section-heading text-center">
       <span class="section-badge">
@@ -14,122 +13,62 @@
       </h2>
 
       <p>
-        From building your online presence to reaching the right audience,
-        we provide digital marketing solutions that support your business goals.
+        From building your online presence to reaching the right audience, we provide digital
+        marketing solutions that support your business goals.
       </p>
     </div>
 
     <!-- Services Grid -->
     <div class="row g-4">
-
-      <!-- Service 1 -->
-      <div class="col-md-6 col-lg-4">
-        <div class="service-card">
-          <div class="service-icon">
-            <i class="bi bi-megaphone"></i>
+      <!-- Loading State -->
+      @if (isLoading()) {
+        <div class="col-12 text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading services...</span>
           </div>
-          <h3>Social Media Marketing</h3>
-          <p>
-            Build brand awareness and connect with your audience through
-            creative social media strategies.
-          </p>
-          <a routerLink="/services" class="service-link">
-            Explore Service
-            <i class="bi bi-arrow-up-right"></i>
-          </a>
+          <p class="mt-3 mb-0">Loading services...</p>
         </div>
-      </div>
+      }
 
-      <!-- Service 2 -->
-      <div class="col-md-6 col-lg-4">
-        <div class="service-card">
-          <div class="service-icon">
-            <i class="bi bi-search"></i>
+      <!-- Error State -->
+      @else if (errorMessage()) {
+        <div class="col-12 text-center py-4">
+          <p class="text-danger mb-3">{{ errorMessage() }}</p>
+          <button type="button" class="all-services-btn" (click)="loadServices()">
+            Try Again
+            <i class="bi bi-arrow-clockwise"></i>
+          </button>
+        </div>
+      }
+
+      <!-- Empty State -->
+      @else if (services().length === 0) {
+        <div class="col-12 text-center py-5">
+          <p class="mb-0">Services will be available soon. Please check back later.</p>
+        </div>
+      }
+
+      <!-- Services List -->
+      @else {
+        @for (service of services(); track service.id) {
+          <div class="col-md-6 col-lg-4">
+            <div class="service-card">
+              <div class="service-icon">
+                <i [class]="service.icon || 'bi bi-briefcase'"></i>
+              </div>
+
+              <h3>{{ service.title }}</h3>
+
+              <p>{{ service.shortDescription }}</p>
+
+              <a routerLink="/services" class="service-link">
+                Explore Service
+                <i class="bi bi-arrow-up-right"></i>
+              </a>
+            </div>
           </div>
-          <h3>Search Engine Optimization</h3>
-          <p>
-            Improve your website visibility and help potential customers
-            discover your business online.
-          </p>
-          <a routerLink="/services" class="service-link">
-            Explore Service
-            <i class="bi bi-arrow-up-right"></i>
-          </a>
-        </div>
-      </div>
-
-      <!-- Service 3 -->
-      <div class="col-md-6 col-lg-4">
-        <div class="service-card">
-          <div class="service-icon">
-            <i class="bi bi-window"></i>
-          </div>
-          <h3>Website Development</h3>
-          <p>
-            Create a professional and responsive website that represents
-            your brand and business goals.
-          </p>
-          <a routerLink="/services" class="service-link">
-            Explore Service
-            <i class="bi bi-arrow-up-right"></i>
-          </a>
-        </div>
-      </div>
-
-      <!-- Service 4 -->
-      <div class="col-md-6 col-lg-4">
-        <div class="service-card">
-          <div class="service-icon">
-            <i class="bi bi-badge-ad"></i>
-          </div>
-          <h3>Paid Advertising</h3>
-          <p>
-            Reach relevant audiences through thoughtfully planned
-            digital advertising campaigns.
-          </p>
-          <a routerLink="/services" class="service-link">
-            Explore Service
-            <i class="bi bi-arrow-up-right"></i>
-          </a>
-        </div>
-      </div>
-
-      <!-- Service 5 -->
-      <div class="col-md-6 col-lg-4">
-        <div class="service-card">
-          <div class="service-icon">
-            <i class="bi bi-palette"></i>
-          </div>
-          <h3>Graphic Design</h3>
-          <p>
-            Communicate your brand message with creative and visually
-            engaging digital designs.
-          </p>
-          <a routerLink="/services" class="service-link">
-            Explore Service
-            <i class="bi bi-arrow-up-right"></i>
-          </a>
-        </div>
-      </div>
-
-      <!-- Service 6 -->
-      <div class="col-md-6 col-lg-4">
-        <div class="service-card">
-          <div class="service-icon">
-            <i class="bi bi-pencil-square"></i>
-          </div>
-          <h3>Content Marketing</h3>
-          <p>
-            Share useful and engaging content that communicates your
-            brand value and connects with customers.
-          </p>
-          <a routerLink="/services" class="service-link">
-            Explore Service
-            <i class="bi bi-arrow-up-right"></i>
-          </a>
-        </div>
-      </div>
-
+        }
+      }
     </div>
 
     <!-- View All Services -->
@@ -139,6 +78,5 @@
         <i class="bi bi-arrow-right"></i>
       </a>
     </div>
-
   </div>
 </section>
