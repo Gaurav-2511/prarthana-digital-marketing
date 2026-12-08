@@ -4,6 +4,61 @@
   font-family: 'Inter', sans-serif;
 }
 
+.contact-page-state {
+  min-height: 100vh;
+  padding: 30px 20px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #f8f5ff, #ffffff 55%, #f1eaff);
+  color: #29213d;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+}
+
+.contact-page-state-card {
+  width: min(100%, 560px);
+  padding: 38px 30px;
+  border: 1px solid #eee7fa;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 15px 45px rgba(68, 35, 120, 0.07);
+
+  .spinner-border {
+    width: 36px;
+    height: 36px;
+    color: #7540cf;
+  }
+}
+
+.contact-page-state-message,
+.contact-page-state-card p {
+  margin: 0;
+  color: #716a7e;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.contact-page-state-retry {
+  margin-top: 22px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: #7540cf;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #5d2eaf;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(117, 64, 207, 0.3);
+    outline-offset: 3px;
+  }
+}
+
 /* Hero Section */
 .contact-hero {
   padding: 105px 20px 90px;
@@ -124,6 +179,22 @@
       text-decoration: underline;
     }
   }
+}
+
+.contact-details {
+  margin-bottom: 30px;
+
+  .contact-method:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.contact-detail-value {
+  margin: 0 0 5px;
+  color: #817a8c;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
 }
 
 .contact-note {

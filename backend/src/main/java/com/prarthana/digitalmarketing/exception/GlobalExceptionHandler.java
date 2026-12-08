@@ -63,8 +63,13 @@ public class GlobalExceptionHandler {
                 .getFieldErrors()
                 .stream()
                 .findFirst()
-                .map(error -> error.getDefaultMessage())
-                .orElse("Invalid request data");
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .orElseGet(() -> exception.getBindingResult()
+                        .getGlobalErrors()
+                        .stream()
+                        .findFirst()
+                        .map(error -> error.getObjectName() + ": " + error.getDefaultMessage())
+                        .orElse("Invalid request data"));
 
         ErrorResponse errorResponse = new ErrorResponse(
                 LocalDateTime.now(),

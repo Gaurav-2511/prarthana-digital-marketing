@@ -78,6 +78,15 @@ export const routes: Routes = [
             (m) => m.EnquiryManagement
           ),
       },
+      {
+        path: 'contact-content',
+        title: 'Contact Content Management | Prarthana Digital Marketing',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import(
+            './features/admin/contact-content-management/contact-content-management'
+          ).then((m) => m.ContactContentManagement),
+      },
 
       {
         path: '',

@@ -1,0 +1,589 @@
+<main class="contact-content-management">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">ADMIN PANEL</span>
+      <h1>Contact Content Management</h1>
+      <p>Manage Contact page content, WhatsApp details and publishing settings.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-back"
+      (click)="backToDashboard()"
+      [disabled]="isSaving() || isResetting()"
+    >
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      Back to Dashboard
+    </button>
+  </header>
+
+  @if (successMessage()) {
+    <div class="feedback feedback-success" role="status" aria-live="polite">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="feedback feedback-error" role="alert">
+      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (isLoading()) {
+    <section class="state-card loading-state" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Loading Contact page content...</p>
+    </section>
+  } @else if (loadErrorMessage()) {
+    <section class="state-card error-state" role="alert">
+      <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+      <h2>Unable to load Contact content</h2>
+      <p>{{ loadErrorMessage() }}</p>
+      <button type="button" class="btn-primary" (click)="loadAdminContent()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+        Try Again
+      </button>
+    </section>
+  } @else if (hasLoadedContent()) {
+    <div class="editor-toolbar">
+      <div class="publish-status" [class.status-published]="draft.published">
+        <span class="status-dot" aria-hidden="true"></span>
+        {{ draft.published ? 'Published' : 'Unpublished' }}
+      </div>
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="togglePreview()"
+        [disabled]="isSaving() || isResetting()"
+        [attr.aria-expanded]="showPreview()"
+      >
+        <i class="bi bi-eye" aria-hidden="true"></i>
+        {{ showPreview() ? 'Hide Preview' : 'Preview Draft' }}
+      </button>
+    </div>
+
+    <form #editorForm="ngForm" (ngSubmit)="saveContent(editorForm)" novalidate>
+      <section class="editor-section">
+        <div class="section-heading">
+          <span class="section-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+          <div>
+            <h2>Hero Section</h2>
+            <p>Set the introduction visitors see at the top of the Contact page.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="heroTag">Hero tag <span aria-hidden="true">*</span></label>
+            <input
+              id="heroTag"
+              name="heroTag"
+              type="text"
+              [(ngModel)]="draft.heroTag"
+              #heroTag="ngModel"
+              maxlength="150"
+              required
+              [attr.aria-invalid]="heroTag.invalid && (heroTag.touched || editorForm.submitted)"
+              aria-describedby="heroTag-help"
+            />
+            <small id="heroTag-help">Required; maximum 150 characters.</small>
+            @if (heroTag.invalid && (heroTag.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a hero tag (up to 150 characters).</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="heroHeading">Hero heading <span aria-hidden="true">*</span></label>
+            <input
+              id="heroHeading"
+              name="heroHeading"
+              type="text"
+              [(ngModel)]="draft.heroHeading"
+              #heroHeading="ngModel"
+              maxlength="200"
+              required
+              [attr.aria-invalid]="heroHeading.invalid && (heroHeading.touched || editorForm.submitted)"
+              aria-describedby="heroHeading-help"
+            />
+            <small id="heroHeading-help">Required; maximum 200 characters.</small>
+            @if (heroHeading.invalid && (heroHeading.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a hero heading (up to 200 characters).</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="heroHeadingAccent">Heading accent <span aria-hidden="true">*</span></label>
+            <input
+              id="heroHeadingAccent"
+              name="heroHeadingAccent"
+              type="text"
+              [(ngModel)]="draft.heroHeadingAccent"
+              #heroHeadingAccent="ngModel"
+              maxlength="200"
+              required
+              [attr.aria-invalid]="heroHeadingAccent.invalid && (heroHeadingAccent.touched || editorForm.submitted)"
+              aria-describedby="heroHeadingAccent-help"
+            />
+            <small id="heroHeadingAccent-help">Required; maximum 200 characters.</small>
+            @if (heroHeadingAccent.invalid && (heroHeadingAccent.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a heading accent (up to 200 characters).</small>
+            }
+          </div>
+
+          <div class="form-field full-width">
+            <label for="heroDescription">Hero description <span aria-hidden="true">*</span></label>
+            <textarea
+              id="heroDescription"
+              name="heroDescription"
+              [(ngModel)]="draft.heroDescription"
+              #heroDescription="ngModel"
+              maxlength="2000"
+              rows="3"
+              required
+              [attr.aria-invalid]="heroDescription.invalid && (heroDescription.touched || editorForm.submitted)"
+              aria-describedby="heroDescription-help"
+            ></textarea>
+            <small id="heroDescription-help">Required; maximum 2,000 characters.</small>
+            @if (heroDescription.invalid && (heroDescription.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a hero description (up to 2,000 characters).</small>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-heading">
+          <span class="section-icon"><i class="bi bi-person-lines-fill" aria-hidden="true"></i></span>
+          <div>
+            <h2>Contact Information</h2>
+            <p>Optional contact details are shown only when provided and enabled.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="phoneNumber">Phone number</label>
+            <input
+              id="phoneNumber"
+              name="phoneNumber"
+              type="tel"
+              [(ngModel)]="draft.phoneNumber"
+              #phoneNumber="ngModel"
+              maxlength="20"
+              pattern="[0-9+() -]{7,20}"
+              aria-describedby="phoneNumber-help"
+            />
+            <small id="phoneNumber-help">Optional; use 7 to 20 digits, spaces, +, hyphens or parentheses.</small>
+            @if (phoneNumber.invalid && (phoneNumber.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a valid phone number or leave it blank.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="email">Email address</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="draft.email"
+              #email="ngModel"
+              maxlength="180"
+              email
+              aria-describedby="email-help"
+            />
+            <small id="email-help">Optional; maximum 180 characters.</small>
+            @if (email.invalid && (email.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a valid email address or leave it blank.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="address">Address</label>
+            <textarea
+              id="address"
+              name="address"
+              [(ngModel)]="draft.address"
+              maxlength="1000"
+              rows="3"
+              aria-describedby="address-help"
+            ></textarea>
+            <small id="address-help">Optional; maximum 1,000 characters.</small>
+          </div>
+
+          <div class="form-field">
+            <label for="workingHours">Working hours</label>
+            <textarea
+              id="workingHours"
+              name="workingHours"
+              [(ngModel)]="draft.workingHours"
+              maxlength="500"
+              rows="3"
+              aria-describedby="workingHours-help"
+            ></textarea>
+            <small id="workingHours-help">Optional; maximum 500 characters.</small>
+          </div>
+
+          <label class="toggle-card full-width" for="contactInfoVisible">
+            <input
+              id="contactInfoVisible"
+              name="contactInfoVisible"
+              type="checkbox"
+              [(ngModel)]="draft.contactInfoVisible"
+            />
+            <span>
+              <strong>Show contact information</strong>
+              <small>Display the optional phone, email, address and working hours on the public page.</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-heading">
+          <span class="section-icon"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+          <div>
+            <h2>WhatsApp Settings</h2>
+            <p>Configure a WhatsApp contact action using a number and message.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="whatsappNumber">WhatsApp number</label>
+            <input
+              id="whatsappNumber"
+              name="whatsappNumber"
+              type="tel"
+              [(ngModel)]="draft.whatsappNumber"
+              #whatsappNumber="ngModel"
+              maxlength="15"
+              pattern="[0-9]{7,15}"
+              [required]="draft.whatsappEnabled"
+              aria-describedby="whatsappNumber-help"
+            />
+            <small id="whatsappNumber-help">Enter 7 to 15 digits without spaces or a plus sign.</small>
+            @if (whatsappNumber.invalid && (whatsappNumber.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter 7–15 digits when WhatsApp is enabled.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="whatsappButtonText">WhatsApp button text</label>
+            <input
+              id="whatsappButtonText"
+              name="whatsappButtonText"
+              type="text"
+              [(ngModel)]="draft.whatsappButtonText"
+              #whatsappButtonText="ngModel"
+              maxlength="100"
+              [required]="draft.whatsappEnabled"
+              aria-describedby="whatsappButtonText-help"
+            />
+            <small id="whatsappButtonText-help">Required when enabled; maximum 100 characters.</small>
+            @if (whatsappButtonText.invalid && (whatsappButtonText.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter button text when WhatsApp is enabled.</small>
+            }
+          </div>
+
+          <div class="form-field full-width">
+            <label for="whatsappDefaultMessage">Default message</label>
+            <textarea
+              id="whatsappDefaultMessage"
+              name="whatsappDefaultMessage"
+              [(ngModel)]="draft.whatsappDefaultMessage"
+              #whatsappDefaultMessage="ngModel"
+              maxlength="1000"
+              rows="3"
+              [required]="draft.whatsappEnabled"
+              aria-describedby="whatsappDefaultMessage-help"
+            ></textarea>
+            <small id="whatsappDefaultMessage-help">Required when enabled; maximum 1,000 characters.</small>
+            @if (whatsappDefaultMessage.invalid && (whatsappDefaultMessage.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a default message when WhatsApp is enabled.</small>
+            }
+          </div>
+
+          <label class="toggle-card full-width" for="whatsappEnabled">
+            <input
+              id="whatsappEnabled"
+              name="whatsappEnabled"
+              type="checkbox"
+              [(ngModel)]="draft.whatsappEnabled"
+            />
+            <span>
+              <strong>Enable WhatsApp contact</strong>
+              <small>When enabled, provide a valid number, button label and default message.</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-heading">
+          <span class="section-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+          <div>
+            <h2>Supporting Content</h2>
+            <p>Provide the supporting heading and description for the Contact page.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="supportingHeading">Supporting heading <span aria-hidden="true">*</span></label>
+            <input
+              id="supportingHeading"
+              name="supportingHeading"
+              type="text"
+              [(ngModel)]="draft.supportingHeading"
+              #supportingHeading="ngModel"
+              maxlength="200"
+              required
+              aria-describedby="supportingHeading-help"
+            />
+            <small id="supportingHeading-help">Required; maximum 200 characters.</small>
+            @if (supportingHeading.invalid && (supportingHeading.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a supporting heading.</small>
+            }
+          </div>
+
+          <div class="form-field full-width">
+            <label for="supportingDescription">Supporting description <span aria-hidden="true">*</span></label>
+            <textarea
+              id="supportingDescription"
+              name="supportingDescription"
+              [(ngModel)]="draft.supportingDescription"
+              #supportingDescription="ngModel"
+              maxlength="2000"
+              rows="3"
+              required
+              aria-describedby="supportingDescription-help"
+            ></textarea>
+            <small id="supportingDescription-help">Required; maximum 2,000 characters.</small>
+            @if (supportingDescription.invalid && (supportingDescription.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a supporting description.</small>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-heading">
+          <span class="section-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+          <div>
+            <h2>Bottom CTA</h2>
+            <p>Manage the call-to-action shown at the bottom of the Contact page.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="bottomCtaHeading">CTA heading <span aria-hidden="true">*</span></label>
+            <input
+              id="bottomCtaHeading"
+              name="bottomCtaHeading"
+              type="text"
+              [(ngModel)]="draft.bottomCtaHeading"
+              #bottomCtaHeading="ngModel"
+              maxlength="200"
+              required
+              aria-describedby="bottomCtaHeading-help"
+            />
+            <small id="bottomCtaHeading-help">Required; maximum 200 characters.</small>
+            @if (bottomCtaHeading.invalid && (bottomCtaHeading.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a CTA heading.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="bottomCtaButtonText">CTA button text <span aria-hidden="true">*</span></label>
+            <input
+              id="bottomCtaButtonText"
+              name="bottomCtaButtonText"
+              type="text"
+              [(ngModel)]="draft.bottomCtaButtonText"
+              #bottomCtaButtonText="ngModel"
+              maxlength="100"
+              required
+              aria-describedby="bottomCtaButtonText-help"
+            />
+            <small id="bottomCtaButtonText-help">Required; maximum 100 characters.</small>
+            @if (bottomCtaButtonText.invalid && (bottomCtaButtonText.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter CTA button text.</small>
+            }
+          </div>
+
+          <div class="form-field full-width">
+            <label for="bottomCtaDescription">CTA description <span aria-hidden="true">*</span></label>
+            <textarea
+              id="bottomCtaDescription"
+              name="bottomCtaDescription"
+              [(ngModel)]="draft.bottomCtaDescription"
+              #bottomCtaDescription="ngModel"
+              maxlength="2000"
+              rows="3"
+              required
+              aria-describedby="bottomCtaDescription-help"
+            ></textarea>
+            <small id="bottomCtaDescription-help">Required; maximum 2,000 characters.</small>
+            @if (bottomCtaDescription.invalid && (bottomCtaDescription.touched || editorForm.submitted)) {
+              <small class="field-error" role="alert">Enter a CTA description.</small>
+            }
+          </div>
+
+          <label class="toggle-card full-width" for="bottomCtaVisible">
+            <input
+              id="bottomCtaVisible"
+              name="bottomCtaVisible"
+              type="checkbox"
+              [(ngModel)]="draft.bottomCtaVisible"
+            />
+            <span>
+              <strong>Show bottom CTA</strong>
+              <small>Display this call-to-action on the public Contact page.</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-heading">
+          <span class="section-icon"><i class="bi bi-gear" aria-hidden="true"></i></span>
+          <div>
+            <h2>Page Settings</h2>
+            <p>Control publication and review the last saved update time.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <label class="toggle-card" for="published">
+            <input
+              id="published"
+              name="published"
+              type="checkbox"
+              [(ngModel)]="draft.published"
+            />
+            <span>
+              <strong>Publish Contact page</strong>
+              <small>Unpublished content is hidden from the public Contact page.</small>
+            </span>
+          </label>
+
+          <div class="updated-at">
+            <span>Last updated</span>
+            @if (updatedAt(); as timestamp) {
+              <time [attr.datetime]="timestamp">{{ timestamp }}</time>
+            } @else {
+              <span>Not available</span>
+            }
+          </div>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn-secondary"
+          (click)="backToDashboard()"
+          [disabled]="isSaving() || isResetting()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="btn-reset"
+          (click)="resetToDefaults()"
+          [disabled]="isSaving() || isResetting()"
+        >
+          @if (isResetting()) {
+            <span class="spinner spinner-small" aria-hidden="true"></span>
+            Resetting...
+          } @else {
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+            Reset to Defaults
+          }
+        </button>
+
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="editorForm.invalid || isSaving() || isResetting()"
+        >
+          @if (isSaving()) {
+            <span class="spinner spinner-small" aria-hidden="true"></span>
+            Saving...
+          } @else {
+            <i class="bi bi-check-lg" aria-hidden="true"></i>
+            Save Changes
+          }
+        </button>
+      </div>
+    </form>
+
+    @if (showPreview()) {
+      <section class="preview-card" aria-labelledby="preview-title" aria-live="polite">
+        <div class="preview-heading">
+          <div>
+            <span class="eyebrow">LOCAL ONLY</span>
+            <h2 id="preview-title">
+              Admin Preview — {{ isDirty() ? 'Unsaved Changes' : 'Saved Content' }}
+            </h2>
+          </div>
+          <button type="button" class="btn-secondary" (click)="showPreview.set(false)">
+            Close Preview
+          </button>
+        </div>
+
+        <section class="preview-hero">
+          <span>{{ draft.heroTag }}</span>
+          <h3>{{ draft.heroHeading }} <em>{{ draft.heroHeadingAccent }}</em></h3>
+          <p>{{ draft.heroDescription }}</p>
+        </section>
+
+        <div class="preview-content">
+          <section>
+            <span class="preview-label">CONTACT</span>
+            <h3>{{ draft.supportingHeading }}</h3>
+            <p>{{ draft.supportingDescription }}</p>
+
+            @if (draft.contactInfoVisible) {
+              <ul class="preview-details">
+                @if (draft.phoneNumber.trim()) {
+                  <li><strong>Phone:</strong> {{ draft.phoneNumber }}</li>
+                }
+                @if (draft.email.trim()) {
+                  <li><strong>Email:</strong> {{ draft.email }}</li>
+                }
+                @if (draft.address.trim()) {
+                  <li><strong>Address:</strong> {{ draft.address }}</li>
+                }
+                @if (draft.workingHours.trim()) {
+                  <li><strong>Working hours:</strong> {{ draft.workingHours }}</li>
+                }
+              </ul>
+            }
+
+            @if (draft.whatsappEnabled) {
+              <div class="preview-whatsapp">
+                <strong>{{ draft.whatsappButtonText }}</strong>
+                <span>{{ draft.whatsappNumber }}</span>
+                <p>{{ draft.whatsappDefaultMessage }}</p>
+              </div>
+            }
+          </section>
+
+          @if (draft.bottomCtaVisible) {
+            <section class="preview-cta">
+              <h3>{{ draft.bottomCtaHeading }}</h3>
+              <p>{{ draft.bottomCtaDescription }}</p>
+              <span>{{ draft.bottomCtaButtonText }}</span>
+            </section>
+          }
+        </div>
+      </section>
+    }
+  }
+</main>

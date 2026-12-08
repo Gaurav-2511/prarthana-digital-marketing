@@ -1,18 +1,38 @@
+@if (contentState() === 'loading') {
+  <section class="contact-page-state" role="status" aria-live="polite">
+    <div class="contact-page-state-card">
+      <span class="spinner-border text-primary" aria-hidden="true"></span>
+      <p>Loading contact page...</p>
+    </div>
+  </section>
+} @else if (contentState() === 'unavailable') {
+  <section class="contact-page-state" role="status">
+    <p class="contact-page-state-message">
+      Our contact page is currently unavailable. Please check back later.
+    </p>
+  </section>
+} @else if (contentState() === 'error') {
+  <section class="contact-page-state" role="alert">
+    <div class="contact-page-state-card">
+      <p class="contact-page-state-message">{{ contentLoadErrorMessage() }}</p>
+      <button type="button" class="contact-page-state-retry" (click)="retryContentLoad()">
+        Try Again
+      </button>
+    </div>
+  </section>
+} @else if (contactContent(); as content) {
 <section class="contact-page">
   <!-- Hero Section -->
   <section class="contact-hero">
     <div class="container">
-      <span class="section-label">GET IN TOUCH</span>
+      <span class="section-label">{{ content.heroTag }}</span>
 
       <h1>
-        Let's Start a Conversation.
-        <span>Grow Your Business Online.</span>
+        {{ content.heroHeading }}
+        <span>{{ content.heroHeadingAccent }}</span>
       </h1>
 
-      <p>
-        Have a project in mind or looking for digital marketing support? Get in touch with us. We'd
-        love to hear about your goals and ideas.
-      </p>
+      <p>{{ content.heroDescription }}</p>
     </div>
   </section>
 
@@ -25,36 +45,88 @@
           <div class="contact-info">
             <span class="info-label">CONTACT US</span>
 
-            <h2>Let's Connect</h2>
+            <h2>{{ content.supportingHeading }}</h2>
 
-            <p class="info-description">
-              Tell us what you're looking to achieve. Connect with us through WhatsApp or send us an
-              enquiry.
-            </p>
+            <p class="info-description">{{ content.supportingDescription }}</p>
 
-            <div class="contact-method">
-              <div class="contact-icon">
-                <i class="bi bi-whatsapp"></i>
+            @if (content.contactInfoVisible) {
+              <div class="contact-details">
+                @if (hasText(content.phoneNumber)) {
+                  <div class="contact-method">
+                    <div class="contact-icon">
+                      <i class="bi bi-telephone"></i>
+                    </div>
+                    <div>
+                      <h3>Phone</h3>
+                      @if (phoneHref(content.phoneNumber); as phoneLink) {
+                        <a [href]="phoneLink">{{ content.phoneNumber?.trim() }}</a>
+                      } @else {
+                        <p class="contact-detail-value">{{ content.phoneNumber?.trim() }}</p>
+                      }
+                    </div>
+                  </div>
+                }
+
+                @if (hasText(content.email)) {
+                  <div class="contact-method">
+                    <div class="contact-icon">
+                      <i class="bi bi-envelope"></i>
+                    </div>
+                    <div>
+                      <h3>Email</h3>
+                      @if (emailHref(content.email); as emailLink) {
+                        <a [href]="emailLink">{{ content.email?.trim() }}</a>
+                      }
+                    </div>
+                  </div>
+                }
+
+                @if (hasText(content.address)) {
+                  <div class="contact-method">
+                    <div class="contact-icon">
+                      <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <div>
+                      <h3>Address</h3>
+                      <p class="contact-detail-value">{{ content.address?.trim() }}</p>
+                    </div>
+                  </div>
+                }
+
+                @if (hasText(content.workingHours)) {
+                  <div class="contact-method">
+                    <div class="contact-icon">
+                      <i class="bi bi-clock"></i>
+                    </div>
+                    <div>
+                      <h3>Working Hours</h3>
+                      <p class="contact-detail-value">{{ content.workingHours?.trim() }}</p>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (whatsappUrl()) {
+              <div class="contact-method">
+                <div class="contact-icon">
+                  <i class="bi bi-whatsapp"></i>
+                </div>
+                <div>
+                  <h3>WhatsApp</h3>
+                  <p>Chat with us directly</p>
+
+                  <a [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">
+                    {{ content.whatsappButtonText }}
+                  </a>
+                </div>
               </div>
 
-              <div>
-                <h3>WhatsApp</h3>
-                <p>Chat with us directly</p>
-
-                <a
-                  href="https://wa.me/919527218040?text=Hello%21%20I%20am%20interested%20in%20your%20digital%20marketing%20services.%20I%20would%20like%20to%20know%20more%20about%20your%20services."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  +91 95272 18040
-                </a>
+              <div class="contact-note">
+                <i class="bi bi-chat-dots"></i>
+                <p>Prefer a quick conversation? Message us on WhatsApp to discuss your project.</p>
               </div>
-            </div>
-
-            <div class="contact-note">
-              <i class="bi bi-chat-dots"></i>
-              <p>Prefer a quick conversation? Message us on WhatsApp to discuss your project.</p>
-            </div>
+            }
           </div>
         </div>
 
@@ -229,35 +301,36 @@
           </div>
 
           <!-- WhatsApp Alternative -->
-          <div class="whatsapp-alternative">
-            <p>Prefer WhatsApp instead?</p>
+          @if (whatsappUrl()) {
+            <div class="whatsapp-alternative">
+              <p>Prefer WhatsApp instead?</p>
 
-            <a
-              href="https://wa.me/919527218040?text=Hello%21%20I%20am%20interested%20in%20your%20digital%20marketing%20services.%20I%20would%20like%20to%20know%20more%20about%20your%20services."
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <i class="bi bi-whatsapp"></i>
-              Start a WhatsApp Chat
-              <i class="bi bi-arrow-up-right"></i>
-            </a>
-          </div>
+              <a [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">
+                <i class="bi bi-whatsapp"></i>
+                {{ content.whatsappButtonText }}
+                <i class="bi bi-arrow-up-right"></i>
+              </a>
+            </div>
+          }
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Bottom CTA -->
-  <section class="contact-bottom">
-    <div class="container">
-      <h2>Your Next Big Idea Starts Here.</h2>
+  @if (content.bottomCtaVisible) {
+    <!-- Bottom CTA -->
+    <section class="contact-bottom">
+      <div class="container">
+        <h2>{{ content.bottomCtaHeading }}</h2>
 
-      <p>Let's take the first step towards building your digital presence.</p>
+        <p>{{ content.bottomCtaDescription }}</p>
 
-      <a routerLink="/services" class="btn bottom-btn">
-        Explore Our Services
-        <i class="bi bi-arrow-right"></i>
-      </a>
-    </div>
-  </section>
+        <a routerLink="/services" class="btn bottom-btn">
+          {{ content.bottomCtaButtonText }}
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </section>
+  }
 </section>
+}

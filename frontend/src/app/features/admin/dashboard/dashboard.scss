@@ -360,7 +360,7 @@
 
 .management-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 
@@ -436,6 +436,11 @@
 .enquiries-icon {
   background: #e8f8f0;
   color: #219665;
+}
+
+.contact-content-icon {
+  background: #f0eaff;
+  color: #6c3ce9;
 }
 
 .coming-soon {

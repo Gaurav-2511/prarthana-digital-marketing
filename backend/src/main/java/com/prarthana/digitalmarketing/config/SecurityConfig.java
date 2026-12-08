@@ -36,8 +36,16 @@ public class SecurityConfig {
                         // Public endpoints
                         .requestMatchers(
                                 "/api/health",
-                                "/api/auth/login"
+                                "/api/auth/login",
+                                "/api/content/about"
                         ).permitAll()
+
+                        .requestMatchers(HttpMethod.GET, "/api/content/contact").permitAll()
+
+                        .requestMatchers("/api/admin/content/contact/**").hasRole("ADMIN")
+
+                        // Admin-only About page content management
+                        .requestMatchers("/api/admin/content/**").hasRole("ADMIN")
 
                         // Public: Submit enquiry
                         .requestMatchers(HttpMethod.POST, "/api/enquiries").permitAll()
