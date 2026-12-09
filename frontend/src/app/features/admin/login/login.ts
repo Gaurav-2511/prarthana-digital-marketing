@@ -21,6 +21,11 @@ export class Login {
 
   isSubmitting = signal(false);
   errorMessage = signal('');
+  isPasswordVisible = signal(false);
+
+  togglePasswordVisibility(): void {
+    this.isPasswordVisible.update((isVisible) => !isVisible);
+  }
 
   onLogin(): void {
     if (!this.username.trim() || !this.password) {

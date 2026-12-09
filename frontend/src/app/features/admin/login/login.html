@@ -39,7 +39,7 @@
         <div class="input-wrapper">
           <i class="bi bi-lock"></i>
           <input
-            type="password"
+            [type]="isPasswordVisible() ? 'text' : 'password'"
             id="password"
             name="password"
             [(ngModel)]="password"
@@ -47,6 +47,20 @@
             autocomplete="current-password"
             required
           />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="isPasswordVisible() ? 'Hide password' : 'Show password'"
+            [attr.title]="isPasswordVisible() ? 'Hide password' : 'Show password'"
+          >
+            <i
+              [class.bi-eye]="!isPasswordVisible()"
+              [class.bi-eye-slash]="isPasswordVisible()"
+              class="bi"
+              aria-hidden="true"
+            ></i>
+          </button>
         </div>
       </div>
 

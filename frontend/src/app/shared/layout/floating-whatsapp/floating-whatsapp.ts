@@ -1,5 +1,17 @@
 
-import { Component } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ContactPageContentApi,
+  ContactPageContentResponse,
+} from '../../../core/services/contact-page-content-api';
 
 @Component({
   selector: 'app-floating-whatsapp',
@@ -8,13 +20,45 @@ import { Component } from '@angular/core';
   templateUrl: './floating-whatsapp.html',
   styleUrl: './floating-whatsapp.scss',
 })
-export class FloatingWhatsapp {
-  readonly whatsappNumber = '919527218040';
+export class FloatingWhatsapp implements OnInit {
+  private readonly contactPageContentApi = inject(ContactPageContentApi);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly whatsappMessage =
-    'Hello! I am interested in your digital marketing services. I would like to know more about your services.';
+  private readonly contactContent =
+    signal<ContactPageContentResponse | null>(null);
 
-  get whatsappLink(): string {
-    return `https://wa.me/${this.whatsappNumber}?text=${encodeURIComponent(this.whatsappMessage)}`;
+  readonly whatsappLink = computed(() => {
+    const content = this.contactContent();
+    const number = content?.whatsappNumber?.trim() ?? '';
+    const message = content?.whatsappDefaultMessage?.trim() ?? '';
+
+    if (
+      content?.whatsappEnabled !== true ||
+      !/^[0-9]{7,15}$/.test(number) ||
+      !message
+    ) {
+      return null;
+    }
+
+    return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  });
+
+  ngOnInit(): void {
+    this.contactPageContentApi
+      .getPublishedContent()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (content) => this.contactContent.set(content),
+        error: (error) => {
+          this.contactContent.set(null);
+
+          if (error?.status !== 404) {
+            console.error(
+              'Failed to load Contact page content for WhatsApp:',
+              error,
+            );
+          }
+        },
+      });
   }
 }

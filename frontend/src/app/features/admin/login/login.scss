@@ -106,6 +106,46 @@
         box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.12);
       }
     }
+
+    input[name='password'] {
+      padding-right: 48px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #8b5cf6;
+      cursor: pointer;
+      transform: translateY(-50%);
+      transition: background 0.2s ease, color 0.2s ease;
+
+      i {
+        position: static;
+        color: inherit;
+        font-size: 17px;
+        transform: none;
+      }
+
+      &:hover {
+        background: rgba(139, 92, 246, 0.08);
+        color: #7540cf;
+      }
+
+      &:focus-visible {
+        outline: 3px solid rgba(108, 60, 233, 0.25);
+        outline-offset: 1px;
+      }
+    }
   }
 }
 
@@ -201,7 +241,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .login-btn,
-  .login-form .input-wrapper input {
+  .login-form .input-wrapper input,
+  .login-form .input-wrapper .password-toggle {
     transition: none;
   }
 }
