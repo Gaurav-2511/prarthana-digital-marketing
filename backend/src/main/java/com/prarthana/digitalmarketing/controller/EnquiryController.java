@@ -2,6 +2,7 @@ package com.prarthana.digitalmarketing.controller;
 
 import com.prarthana.digitalmarketing.dto.request.EnquiryRequest;
 import com.prarthana.digitalmarketing.dto.request.EnquiryStatusRequest;
+import com.prarthana.digitalmarketing.dto.response.EnquirySubmissionResponse;
 import com.prarthana.digitalmarketing.entity.Enquiry;
 import com.prarthana.digitalmarketing.service.EnquiryService;
 
@@ -25,7 +26,7 @@ public class EnquiryController {
 
     // Public: Submit a new enquiry
     @PostMapping
-    public ResponseEntity<Enquiry> createEnquiry(
+    public ResponseEntity<EnquirySubmissionResponse> createEnquiry(
             @Valid @RequestBody EnquiryRequest request) {
 
         Enquiry enquiry = new Enquiry();
@@ -38,7 +39,7 @@ public class EnquiryController {
         Enquiry savedEnquiry = enquiryService.createEnquiry(enquiry);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(savedEnquiry);
+                .body(new EnquirySubmissionResponse(savedEnquiry));
     }
 
     // Admin: Get all enquiries
@@ -55,6 +56,14 @@ public class EnquiryController {
         return ResponseEntity.ok(
                 enquiryService.getEnquiryById(id)
         );
+    }
+
+    // Admin: Mark an enquiry as read
+    @PutMapping("/{id}/read")
+    public ResponseEntity<Enquiry> markEnquiryAsRead(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(enquiryService.markEnquiryAsRead(id));
     }
 
     // Admin: Update enquiry status

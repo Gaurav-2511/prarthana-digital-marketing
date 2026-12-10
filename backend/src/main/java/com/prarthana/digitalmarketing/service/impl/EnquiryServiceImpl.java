@@ -6,7 +6,9 @@ import com.prarthana.digitalmarketing.repository.EnquiryRepository;
 import com.prarthana.digitalmarketing.service.EnquiryService;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -37,6 +39,16 @@ public class EnquiryServiceImpl implements EnquiryService {
                                 "Enquiry not found with ID: " + id
                         )
                 );
+    }
+
+    @Override
+    @Transactional
+    public Enquiry markEnquiryAsRead(Long id) {
+        Enquiry enquiry = getEnquiryById(id);
+        if (enquiry.getReadAt() == null) {
+            enquiry.setReadAt(LocalDateTime.now());
+        }
+        return enquiry;
     }
 
     @Override

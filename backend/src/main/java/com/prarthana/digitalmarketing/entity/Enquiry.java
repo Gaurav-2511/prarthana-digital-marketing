@@ -29,6 +29,9 @@ public class Enquiry {
     @Column(nullable = false, length = 30)
     private String status = "NEW";
 
+    @Column(name = "read_at")
+    private LocalDateTime readAt;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -104,6 +107,14 @@ public class Enquiry {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public LocalDateTime getReadAt() {
+        return readAt;
+    }
+
+    public void setReadAt(LocalDateTime readAt) {
+        this.readAt = readAt;
     }
 
     public LocalDateTime getCreatedAt() {

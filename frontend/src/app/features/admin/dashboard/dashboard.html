@@ -174,7 +174,20 @@
             <div class="card-icon enquiries-icon">
               <i class="bi bi-envelope"></i>
             </div>
-            <h3>Enquiries</h3>
+            <h3 class="enquiries-heading">
+              Enquiries
+              @if ((dashboardData()?.unreadEnquiries ?? 0) > 0) {
+                <span
+                  class="badge rounded-pill bg-danger unread-enquiry-badge"
+                  role="status"
+                  [attr.aria-label]="
+                    dashboardData()?.unreadEnquiries + ' unread enquiries'
+                  "
+                >
+                  {{ dashboardData()?.unreadEnquiries }}
+                </span>
+              }
+            </h3>
             <p>View and manage customer enquiries.</p>
             <span class="manage-link">
               Manage Enquiries

@@ -12,6 +12,8 @@ public interface EnquiryService {
 
     Enquiry getEnquiryById(Long id);
 
+    Enquiry markEnquiryAsRead(Long id);
+
     Enquiry updateEnquiryStatus(Long id, String status);
 
     void deleteEnquiry(Long id);

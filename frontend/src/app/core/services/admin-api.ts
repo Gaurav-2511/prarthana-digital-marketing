@@ -13,6 +13,7 @@ export interface AdminDashboardResponse {
   newEnquiries: number;
   inProgressEnquiries: number;
   resolvedEnquiries: number;
+  unreadEnquiries: number;
 }
 
 @Injectable({

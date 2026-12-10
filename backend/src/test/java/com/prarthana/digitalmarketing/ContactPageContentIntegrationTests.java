@@ -10,17 +10,22 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.prarthana.digitalmarketing.entity.Enquiry;
 import com.prarthana.digitalmarketing.entity.Portfolio;
 import com.prarthana.digitalmarketing.entity.Service;
 import com.prarthana.digitalmarketing.entity.ContactPageContent;
 import com.prarthana.digitalmarketing.repository.ContactPageContentRepository;
+import com.prarthana.digitalmarketing.repository.EnquiryRepository;
 import com.prarthana.digitalmarketing.repository.PortfolioRepository;
 import com.prarthana.digitalmarketing.repository.ServiceRepository;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +59,9 @@ class ContactPageContentIntegrationTests {
 
     @Autowired
     private ContactPageContentRepository contactRepository;
+
+    @Autowired
+    private EnquiryRepository enquiryRepository;
 
     @Autowired
     private ServiceRepository serviceRepository;
@@ -287,10 +295,9 @@ class ContactPageContentIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(3));
 
-        String enquiry = """
-                {"name":"Test User","email":"test@example.test","phone":"+1 555 123 4567",
-                 "subject":"Test","message":"Integration test"}
-                """;
+        String enquiry = "{\"name\":\"Test User\",\"email\":\"test@example.test\","
+                + "\"phone\":\"+1 555 123 4567\",\"subject\":\"Test\","
+                + "\"message\":\"Integration test\"}";
         mockMvc.perform(post("/api/enquiries")
                         .contentType(APPLICATION_JSON)
                         .content("{}"))
@@ -336,6 +343,209 @@ class ContactPageContentIntegrationTests {
         mockMvc.perform(delete("/api/enquiries/" + enquiryId)
                         .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void unreadEnquiryTrackingIsAdminOnlyIndependentAndCountedOnDashboard() throws Exception {
+        Long firstEnquiryId = submitEnquiry("First test user");
+        Long secondEnquiryId = submitEnquiry("Second test user");
+        Long thirdEnquiryId = submitEnquiry("Third test user");
+
+        Enquiry firstEnquiry = enquiryRepository.findById(firstEnquiryId).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertNull(firstEnquiry.getReadAt());
+        org.junit.jupiter.api.Assertions.assertEquals("NEW", firstEnquiry.getStatus());
+
+        mockMvc.perform(get("/api/enquiries")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].readAt").value(nullValue()));
+        mockMvc.perform(get("/api/admin/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalEnquiries").value(3))
+                .andExpect(jsonPath("$.newEnquiries").value(3))
+                .andExpect(jsonPath("$.inProgressEnquiries").exists())
+                .andExpect(jsonPath("$.resolvedEnquiries").exists())
+                .andExpect(jsonPath("$.unreadEnquiries").value(3));
+
+        mockMvc.perform(put("/api/enquiries/" + firstEnquiryId + "/read"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(put("/api/enquiries/" + firstEnquiryId + "/read")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("USER")))
+                .andExpect(status().isForbidden());
+
+        MvcResult firstRead = mockMvc.perform(
+                        put("/api/enquiries/" + firstEnquiryId + "/read")
+                                .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("NEW"))
+                .andExpect(jsonPath("$.readAt").isNotEmpty())
+                .andReturn();
+        LocalDateTime firstReadAt = enquiryRepository.findById(firstEnquiryId)
+                .orElseThrow()
+                .getReadAt();
+        org.junit.jupiter.api.Assertions.assertNotNull(firstReadAt);
+        String firstReadTimestamp = jsonStringField(
+                firstRead.getResponse().getContentAsString(), "readAt");
+        org.junit.jupiter.api.Assertions.assertEquals(
+                firstReadAt, LocalDateTime.parse(firstReadTimestamp));
+
+        mockMvc.perform(get("/api/admin/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unreadEnquiries").value(2));
+
+        MvcResult repeatedRead = mockMvc.perform(put("/api/enquiries/" + firstEnquiryId + "/read")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.readAt").isNotEmpty())
+                .andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(
+                firstReadTimestamp,
+                jsonStringField(repeatedRead.getResponse().getContentAsString(), "readAt"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                firstReadAt,
+                enquiryRepository.findById(firstEnquiryId).orElseThrow().getReadAt());
+
+        mockMvc.perform(put("/api/enquiries/" + secondEnquiryId + "/read")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("NEW"));
+        mockMvc.perform(get("/api/admin/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unreadEnquiries").value(1));
+
+        mockMvc.perform(put("/api/enquiries/" + thirdEnquiryId + "/read")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/admin/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unreadEnquiries").value(0));
+
+        mockMvc.perform(put("/api/enquiries/999999/read")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message", containsString("Enquiry not found")));
+    }
+
+    @Test
+    void unreadCountIncludesEveryStatusAndStatusChangesDoNotMarkRead() throws Exception {
+        Long newEnquiryId = submitEnquiry("New status user");
+        Long inProgressEnquiryId = submitEnquiry("In progress status user");
+        Long resolvedEnquiryId = submitEnquiry("Resolved status user");
+
+        mockMvc.perform(put("/api/enquiries/" + inProgressEnquiryId + "/status")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN"))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"status\":\"IN_PROGRESS\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.readAt").value(nullValue()));
+        mockMvc.perform(put("/api/enquiries/" + resolvedEnquiryId + "/status")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN"))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"status\":\"RESOLVED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("RESOLVED"))
+                .andExpect(jsonPath("$.readAt").value(nullValue()));
+
+        mockMvc.perform(get("/api/admin/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.newEnquiries").value(1))
+                .andExpect(jsonPath("$.inProgressEnquiries").value(1))
+                .andExpect(jsonPath("$.resolvedEnquiries").value(1))
+                .andExpect(jsonPath("$.unreadEnquiries").value(3));
+
+        mockMvc.perform(put("/api/enquiries/" + newEnquiryId + "/read")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/admin/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unreadEnquiries").value(2));
+
+        mockMvc.perform(put("/api/enquiries/" + inProgressEnquiryId + "/status")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN"))
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"status\":\"NEW\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("NEW"))
+                .andExpect(jsonPath("$.readAt").value(nullValue()));
+        mockMvc.perform(get("/api/admin/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unreadEnquiries").value(2));
+    }
+
+    @Test
+    void publicEnquirySubmissionPreservesAllLegacyResponseFields() throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/enquiries")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"name\":\"Public compatibility\","
+                                + "\"email\":\"public@example.test\","
+                                + "\"phone\":\"+1 555 123 4567\","
+                                + "\"subject\":\"Compatibility subject\","
+                                + "\"message\":\"Response contract verification\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String responseBody = result.getResponse().getContentAsString();
+        Matcher fieldMatcher = Pattern.compile("\"[A-Za-z][A-Za-z0-9]*\":")
+                .matcher(responseBody);
+        int fieldCount = 0;
+        while (fieldMatcher.find()) {
+            fieldCount++;
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(9, fieldCount);
+
+        Long enquiryId = Long.valueOf(responseBody.replaceAll("(?s).*\"id\":(\\d+).*", "$1"));
+        Enquiry savedEnquiry = enquiryRepository.findById(enquiryId).orElseThrow();
+        jsonPath("$.id").isNumber().match(result);
+        jsonPath("$.name").value("Public compatibility").match(result);
+        jsonPath("$.email").value("public@example.test").match(result);
+        jsonPath("$.phone").value("+1 555 123 4567").match(result);
+        jsonPath("$.subject").value("Compatibility subject").match(result);
+        jsonPath("$.message").value("Response contract verification").match(result);
+        jsonPath("$.status").value("NEW").match(result);
+        jsonPath("$.createdAt").isString().match(result);
+        jsonPath("$.updatedAt").isString().match(result);
+        jsonPath("$.readAt").doesNotExist().match(result);
+        org.junit.jupiter.api.Assertions.assertEquals(
+                savedEnquiry.getCreatedAt(),
+                LocalDateTime.parse(jsonStringField(responseBody, "createdAt")));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                savedEnquiry.getUpdatedAt(),
+                LocalDateTime.parse(jsonStringField(responseBody, "updatedAt")));
+    }
+
+    private String jsonStringField(String json, String fieldName) {
+        Matcher matcher = Pattern.compile(
+                        "\"" + Pattern.quote(fieldName) + "\"\\s*:\\s*\"([^\"]*)\"")
+                .matcher(json);
+        if (!matcher.find()) {
+            throw new AssertionError("Missing JSON string field: " + fieldName);
+        }
+        return matcher.group(1);
+    }
+
+    private Long submitEnquiry(String name) throws Exception {
+        String enquiry = "{\"name\":\"" + name + "\","
+                + "\"email\":\"test@example.test\","
+                + "\"phone\":\"+1 555 123 4567\","
+                + "\"subject\":\"Test\",\"message\":\"Integration test\"}";
+        MvcResult result = mockMvc.perform(post("/api/enquiries")
+                        .contentType(APPLICATION_JSON)
+                        .content(enquiry))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.status").value("NEW"))
+                .andExpect(jsonPath("$.readAt").doesNotExist())
+                .andReturn();
+        String responseBody = result.getResponse().getContentAsString();
+        return Long.valueOf(responseBody.replaceAll("(?s).*\"id\":(\\d+).*", "$1"));
     }
 
     private ResultActions putContact(Map<String, Object> request) throws Exception {

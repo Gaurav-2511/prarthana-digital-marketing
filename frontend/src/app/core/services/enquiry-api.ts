@@ -12,9 +12,12 @@ export interface EnquiryItem {
   subject: string;
   message: string;
   status: 'NEW' | 'IN_PROGRESS' | 'RESOLVED';
+  readAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
+
+export type EnquirySubmissionResponse = Omit<EnquiryItem, 'readAt'>;
 
 export interface EnquiryRequest {
   name: string;
@@ -35,8 +38,8 @@ export class EnquiryApi {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/enquiries`;
 
-  createEnquiry(request: EnquiryRequest): Observable<EnquiryItem> {
-    return this.http.post<EnquiryItem>(this.apiUrl, request);
+  createEnquiry(request: EnquiryRequest): Observable<EnquirySubmissionResponse> {
+    return this.http.post<EnquirySubmissionResponse>(this.apiUrl, request);
   }
 
   getAllEnquiries(): Observable<EnquiryItem[]> {
@@ -45,6 +48,10 @@ export class EnquiryApi {
 
   getEnquiryById(id: number): Observable<EnquiryItem> {
     return this.http.get<EnquiryItem>(`${this.apiUrl}/${id}`);
+  }
+
+  markEnquiryAsRead(id: number): Observable<EnquiryItem> {
+    return this.http.put<EnquiryItem>(`${this.apiUrl}/${id}/read`, null);
   }
 
   updateEnquiryStatus(

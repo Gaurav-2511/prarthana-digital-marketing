@@ -110,12 +110,17 @@
             </div>
           </div>
 
-          <div class="message-box">
-            <span>MESSAGE</span>
-            <p>{{ enquiry.message }}</p>
-          </div>
-
           <div class="card-actions btn-group">
+            <button
+              #detailsButton
+              type="button"
+              class="btn-view-details"
+              (click)="openDetails(enquiry, detailsButton)"
+              [disabled]="isMarkingRead(enquiry.id)"
+            >
+              View Details
+            </button>
+
             <div class="status-control">
               <label [for]="'status-' + enquiry.id" class="btn">Update Status</label>
 
@@ -144,6 +149,100 @@
           </div>
         </article>
       }
+    </div>
+  }
+
+  @if (selectedEnquiry(); as enquiry) {
+    <div
+      class="modal-backdrop fade show"
+      aria-hidden="true"
+      (click)="closeDetails()"
+    ></div>
+    <div
+      #detailsDialog
+      class="modal fade show d-block enquiry-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="enquiry-details-title"
+      tabindex="-1"
+      (keydown)="handleModalKeydown($event)"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="enquiry-details-title">
+              Enquiry Details
+            </h2>
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Close enquiry details"
+              (click)="closeDetails()"
+            ></button>
+          </div>
+
+          <div class="modal-body">
+            @if (isMarkingRead(enquiry.id)) {
+              <p class="alert alert-info py-2" role="status" aria-live="polite">
+                Marking enquiry as read...
+              </p>
+            }
+
+            @if (readError()) {
+              <div class="alert alert-danger" role="alert" aria-live="assertive">
+                <span>{{ readError() }}</span>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger ms-2"
+                  (click)="retryMarkAsRead()"
+                >
+                  Retry
+                </button>
+              </div>
+            }
+
+            <dl class="row mb-0">
+              <dt class="col-sm-3">Name</dt>
+              <dd class="col-sm-9">{{ enquiry.name }}</dd>
+
+              <dt class="col-sm-3">Email</dt>
+              <dd class="col-sm-9">
+                <a [href]="'mailto:' + enquiry.email">{{ enquiry.email }}</a>
+              </dd>
+
+              <dt class="col-sm-3">Phone</dt>
+              <dd class="col-sm-9">
+                <a [href]="'tel:' + enquiry.phone">{{ enquiry.phone }}</a>
+              </dd>
+
+              <dt class="col-sm-3">Subject</dt>
+              <dd class="col-sm-9">{{ enquiry.subject }}</dd>
+
+              <dt class="col-sm-3">Status</dt>
+              <dd class="col-sm-9">{{ getStatusLabel(enquiry.status) }}</dd>
+
+              <dt class="col-sm-3">Received</dt>
+              <dd class="col-sm-9">
+                {{ enquiry.createdAt | date: 'dd MMM yyyy, hh:mm a' }}
+              </dd>
+            </dl>
+
+            <hr />
+            <h3 class="h6">Message</h3>
+            <p class="enquiry-modal-message mb-0">{{ enquiry.message }}</p>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="closeDetails()"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   }
 </section>

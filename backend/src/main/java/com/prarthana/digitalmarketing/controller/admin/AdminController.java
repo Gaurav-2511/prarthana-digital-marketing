@@ -40,6 +40,7 @@ public class AdminController {
         long newEnquiries = enquiryRepository.countByStatus("NEW");
         long inProgressEnquiries = enquiryRepository.countByStatus("IN_PROGRESS");
         long resolvedEnquiries = enquiryRepository.countByStatus("RESOLVED");
+        long unreadEnquiries = enquiryRepository.countByReadAtIsNull();
 
         return ResponseEntity.ok(
                 Map.of(
@@ -51,7 +52,8 @@ public class AdminController {
                         "totalEnquiries", totalEnquiries,
                         "newEnquiries", newEnquiries,
                         "inProgressEnquiries", inProgressEnquiries,
-                        "resolvedEnquiries", resolvedEnquiries
+                        "resolvedEnquiries", resolvedEnquiries,
+                        "unreadEnquiries", unreadEnquiries
                 )
         );
     }
